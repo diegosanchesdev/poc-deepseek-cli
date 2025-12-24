@@ -1,0 +1,22 @@
+{
+  "name": "deepseek-cli-coder-nodejs",
+  "version": "1.0.0",
+  "description": "A Node.js version of the Deepseek CLI Coder",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "axios": "^0.21.1",
+    "boxen": "^5.1.2",
+    "chalk": "^4.1.2",
+    "inquirer": "^8.2.0",
+    "inquirer-autocomplete-prompt": "^2.0.0",
+    "ora": "^5.4.1",
+    "uuid": "^8.3.2"
+  },
+  "devDependencies": {
+    "jest": "^27.0.6"
+  }
+}
