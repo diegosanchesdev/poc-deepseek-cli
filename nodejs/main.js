@@ -6,23 +6,25 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const arts = require('./arts');
+const agents = require('./agents');
 const boxen = require('boxen');
 
 inquirer.registerPrompt('autocomplete', require('inquirer-autocomplete-prompt'));
 
 const SETTINGS_PATH = path.join(__dirname, 'settings.json');
 const CONVERSATION_PATH = path.join(__dirname, 'data-conversation');
-const COMMANDS = ['/help', '/auth', '/model', '/system', '/code-art', '/exit'];
+const COMMANDS = ['/help', '/auth', '/model', '/system', '/agents', '/agent', '/code-art', '/exit'];
 
 let apiKey;
 let model = 'deepseek-coder';
 let systemMessage = 'You are a helpful assistant';
+let agentName = 'default';
 const conversationHistory = [];
 let sessionLogFile;
 let currentSessionId;
 
 const saveSettings = () => {
-    const settings = { apiKey, model, systemMessage };
+    const settings = { apiKey, model, systemMessage, agentName };
     fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
 };
 
@@ -32,6 +34,7 @@ const loadSettings = () => {
         apiKey = settings.apiKey;
         model = settings.model || model;
         systemMessage = settings.systemMessage || systemMessage;
+        agentName = settings.agentName || 'default';
         // console.log(chalk.blue('Settings loaded from settings.json')); // Suppress log to keep header clean
     }
 };
@@ -43,6 +46,7 @@ ${chalk.bold.cyan('Deepseek CLI Coder')}
 ${chalk.dim('----------------------------------------')}
 ${chalk.bold('Session ID:')} ${currentSessionId}
 ${chalk.bold('Model:')}      ${model}
+${chalk.bold('Agent:')}      ${agentName}
 ${chalk.bold('Date:')}       ${new Date().toLocaleString()}
 ${chalk.dim('----------------------------------------')}
 ${chalk.yellow('Type "/" for commands or just chat.')}
@@ -160,6 +164,8 @@ const handleCommand = async (command) => {
             console.log(chalk.cyan('/auth') + ' - Re-enter your API key.');
             console.log(chalk.cyan('/model <model-name>') + ' - Switch the LLM model (e.g., /model deepseek-chat).');
             console.log(chalk.cyan('/system <message>') + ' - Set a new system message (e.g., /system You are a pirate).');
+            console.log(chalk.cyan('/agents') + ' - List available agents.');
+            console.log(chalk.cyan('/agent <agent-name>') + ' - Select an agent to set its system message.');
             console.log(chalk.cyan('/code-art') + ' - Display a random ASCII art.');
             console.log(chalk.cyan('/exit') + ' - Exit the application.');
             break;
@@ -202,10 +208,32 @@ const handleCommand = async (command) => {
             const newSystemMessage = args.join(' ');
             if (newSystemMessage) {
                 systemMessage = newSystemMessage;
+                agentName = 'custom';
                 saveSettings();
                 console.log(chalk.green(`System message updated and saved.`));
             } else {
                 console.log(chalk.red('Please specify a system message.'));
+            }
+            break;
+        case 'agents':
+            console.log(chalk.bold.yellow('Available Agents:'));
+            Object.keys(agents).forEach(name => {
+                console.log(`- ${chalk.cyan(name)}: ${agents[name].description}`);
+            });
+            break;
+        case 'agent':
+            const selectedAgentName = args[0];
+            if (selectedAgentName && agents[selectedAgentName]) {
+                agentName = selectedAgentName;
+                systemMessage = agents[selectedAgentName].systemMessage;
+                saveSettings();
+                console.log(chalk.green(`Agent set to "${agentName}". System message updated.`));
+                displayHeader();
+                console.log(chalk.yellow('Note: Screen cleared to update settings. History is saved in log file.'));
+            } else if (selectedAgentName) {
+                console.log(chalk.red(`Agent "${selectedAgentName}" not found. Type /agents to see the list.`));
+            } else {
+                console.log(chalk.red('Please specify an agent name. Type /agents to see the list.'));
             }
             break;
         default:

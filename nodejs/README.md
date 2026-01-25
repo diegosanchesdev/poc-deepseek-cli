@@ -42,6 +42,8 @@ The following commands are available within the application:
 *   `/help`: Display the help message.
 *   `/auth`: Re-enter your API key.
 *   `/model <model-name>`: Switch the LLM model (e.g., `/model deepseek-chat`).
-*   `/system <message>`: Set a new system message (e.g., `/system You are a pirate`).
+*   `/system <message>`: Set a custom system message. This will set the current agent to `custom`.
+*   `/agents`: List all available pre-defined agents.
+*   `/agent <agent-name>`: Select an agent and apply its pre-defined system message.
 *   `/code-art`: Display a random piece of ASCII art.
 *   `/exit`: Exit the application.
